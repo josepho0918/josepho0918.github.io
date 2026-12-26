@@ -1,0 +1,60 @@
+name: Build and deploy Hugo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Blowfish
+        run: git clone --depth 1 --branch "$(cat .blowfish-version)" https://github.com/nunocoracao/blowfish.git themes/blowfish
+
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.173.0"
+
+      - name: Build site
+        run: hugo --minify
+
+      - name: Verify published files
+        run: |
+          for file in index.html cv/index.html posts/index.html 404.html feed.xml index.json sitemap.xml robots.txt favicon.ico site.webmanifest; do
+            test -s "public/$file" || { echo "Missing $file"; exit 1; }
+          done
+          grep -q 'Joseph Chen' public/index.html
+          grep -q '/img/profile' public/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

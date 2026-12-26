@@ -1,0 +1,73 @@
+baseURL = "https://josepho0918.github.io/"
+theme = "blowfish"
+defaultContentLanguage = "en"
+enableRobotsTXT = true
+enableEmoji = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[outputFormats.RSS]
+  baseName = "feed"
+
+[pagination]
+  pagerSize = 10
+
+[markup.highlight]
+  noClasses = false
+
+[languages.en]
+  title = "Joseph Chen"
+  locale = "en"
+  label = "English"
+  weight = 1
+
+[languages.en.params]
+  description = "Embedded Systems Firmware Engineer"
+  dateFormat = "2 January 2006"
+
+[languages.en.params.author]
+  name = "Joseph Chen"
+  headline = "Embedded Systems Firmware Engineer"
+  image = "img/profile.png"
+  email = "joseph@baoruh.com.tw"
+  links = [
+    { github = "https://github.com/josepho0918" },
+    { linkedin = "https://www.linkedin.com/in/josepho0918" },
+    { email = "mailto:joseph@baoruh.com.tw" }
+  ]
+
+[[menus.main]]
+  name = "CV"
+  pageRef = "/cv"
+  weight = 10
+
+[[menus.main]]
+  name = "Posts"
+  pageRef = "/posts"
+  weight = 20
+
+[params]
+  colorScheme = "blowfish"
+  defaultAppearance = "dark"
+  autoSwitchAppearance = false
+  enableSearch = true
+  enableCodeCopy = true
+  mainSections = ["posts"]
+
+[params.header]
+  layout = "basic"
+
+[params.homepage]
+  layout = "profile"
+  showRecent = false
+
+[params.footer]
+  showAppearanceSwitcher = true
+  showCopyright = true
+  showScrollToTop = true
+
+[params.article]
+  showDate = true
+  showReadingTime = true
+  showPagination = true
