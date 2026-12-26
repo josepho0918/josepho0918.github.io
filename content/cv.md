@@ -10,7 +10,7 @@ showTableOfContents: false
 
 ## Embedded Systems Firmware Engineer
 
-[Baoruh Electronics Co., Ltd.](http://www.baoruh.com.tw) · Kaohsiung, Taiwan
+[Baoruh Electronics Co., Ltd.](https://www.baoruh.com) · Kaohsiung, Taiwan
 
 I develop and optimize firmware for embedded systems, with a focus on reliability and efficient use of hardware resources.
 
