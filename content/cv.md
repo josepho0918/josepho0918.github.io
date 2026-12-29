@@ -22,8 +22,6 @@ I develop and optimize firmware for embedded systems, with a focus on reliabilit
 
 ## Contact
 
-No. 285, Dingciang Street, Kaohsiung, 80790 Taiwan
-
-[+886 7 3472000](tel:+88673472000) · [joseph@baoruh.com.tw](mailto:joseph@baoruh.com.tw)
+[joseph@baoruh.com.tw](mailto:joseph@baoruh.com.tw)
 
 [Website](https://josepho0918.github.io/) · [GitHub](https://github.com/josepho0918) · [LinkedIn](https://www.linkedin.com/in/josepho0918)
