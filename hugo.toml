@@ -48,6 +48,7 @@ enableEmoji = true
   weight = 20
 
 [params]
+  logo = "img/profile.png"
   colorScheme = "blowfish"
   defaultAppearance = "dark"
   autoSwitchAppearance = false
@@ -59,7 +60,7 @@ enableEmoji = true
   layout = "basic"
 
 [params.homepage]
-  layout = "profile"
+  layout = "firmware"
   showRecent = false
 
 [params.footer]

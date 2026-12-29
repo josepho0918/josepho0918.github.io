@@ -1,0 +1,54 @@
+<svg viewBox="-315 -250 630 500" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <defs>
+    <linearGradient id="die" x2="1" y2="1">
+      <stop stop-color="#395471"/><stop offset=".48" stop-color="#15253b"/><stop offset="1" stop-color="#0b162c"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#3d6e8e"/><stop offset=".45" stop-color="#c6faff"/><stop offset="1" stop-color="#5894ad"/>
+    </linearGradient>
+    <radialGradient id="fade">
+      <stop offset=".4" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="perimeter"><ellipse rx="315" ry="249" fill="url(#fade)"/></mask>
+    <pattern id="mesh" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24V0H24" stroke="currentColor" opacity=".2"/>
+      <circle r="1.4" fill="currentColor" opacity=".5"/>
+    </pattern>
+    <g id="bus">
+      <path id="tracks" d="M-84 -102v-48l-52 -52v-105M-70 -102v-58l-47 -47v-32M-56 -102v-68l-27 -27v-85M-42 -102v-95l18 -18v-61M-28 -102v-76M-14 -102v-44l56 -56v-65M0 -102v-40l30 -30M14 -102v-32l62 -62v-32l73 -73M28 -102v-27l64 -64v-24M42 -102v-20l98 -98h74M56 -102v-14l78 -78h44l33 -33M70 -102v-10l66 -66h61M84 -102v-7l49 -49h28"/>
+      <g fill="currentColor" stroke="none">
+        <circle cx="-117" cy="-239" r="4"/><circle cx="-28" cy="-178" r="4"/>
+        <circle cx="30" cy="-172" r="3"/><circle cx="161" cy="-158" r="4"/>
+        <circle cx="92" cy="-217" r="4"/><circle cx="197" cy="-178" r="3"/>
+      </g>
+      <path class="signal" d="M-83 -282v85l27 27v68M14 -102v-32l62 -62v-32l73 -73M136 -178l-66 66v10"/>
+    </g>
+    <g id="pins" fill="url(#metal)">
+      {{ range seq 1 17 }}
+        <rect x="{{ sub (mul . 12) 112 }}" y="103" width="8" height="26" rx="2"/>
+      {{ end }}
+    </g>
+  </defs>
+  <g mask="url(#perimeter)">
+    <g transform="matrix(.91 .51 -.91 .51 0 35)" stroke="currentColor" stroke-width="1.45">
+      <rect x="-420" y="-420" width="840" height="840" fill="url(#mesh)" stroke="none"/>
+      {{ range slice 0 90 180 270 }}<use href="#bus" transform="rotate({{ . }})"/>{{ end }}
+    </g>
+  </g>
+  <g transform="matrix(.91 .51 -.91 .51 0 35)">
+    <rect x="-116" y="-116" width="232" height="232" rx="9" fill="#081424" stroke="currentColor" stroke-width="3"/>
+    {{ range slice 0 90 180 270 }}<use href="#pins" transform="rotate({{ . }})"/>{{ end }}
+  </g>
+  <path fill="#12263c" d="M-200 -14L0 98l200-112v46L0 144l-200-112z"/>
+  <path fill="#081322" d="M0 98l200-112v46L0 144z"/>
+  <path d="M-200 15L0 127l200-112" stroke="#4effde" stroke-width="4" class="lit"/>
+  <path d="M-200 6L0 118l200-112" stroke="#4c819b" stroke-width="2"/>
+  <g transform="matrix(.91 .51 -.91 .51 0 -14)">
+    <rect x="-110" y="-110" width="220" height="220" rx="5" fill="url(#die)" stroke="url(#metal)" stroke-width="2"/>
+    <rect x="-98" y="-98" width="196" height="196" rx="4" stroke="#679fb9"/>
+    <circle cx="-84" cy="-84" r="4" fill="#60f6d4"/>
+    <path d="M-69 -84h49M-69 -78h26M59 82h24V58" stroke="#87b3c9" stroke-width="2"/>
+    <path d="M-50 -40h39v42a20 20 0 0 1-40 0M52 -31a31 31 0 1 0 0 44" stroke="#9affeb" stroke-width="11" stroke-linejoin="round"/>
+    <text y="58" fill="#d4f6ff" font-family="monospace" font-size="16" letter-spacing="3" text-anchor="middle">CORTEX-M</text>
+  </g>
+</svg>
