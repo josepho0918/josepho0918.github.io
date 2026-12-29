@@ -29,11 +29,15 @@ jobs:
 
       - name: Verify published files
         run: |
-          for file in index.html cv/index.html posts/index.html 404.html feed.xml index.json sitemap.xml robots.txt favicon.ico site.webmanifest; do
+          for file in index.html cv/index.html projects/index.html posts/index.html 404.html feed.xml index.json sitemap.xml robots.txt favicon.ico site.webmanifest; do
             test -s "public/$file" || { echo "Missing $file"; exit 1; }
           done
           grep -q 'Joseph Chen' public/index.html
           grep -q '/img/profile' public/index.html
+          grep -q '/projects/' public/posts/index.html
+          for repo in trim_tail trim_tail_cs; do
+            grep -Eq "github.com/josepho0918/${repo}[\"' >]" public/projects/index.html
+          done
 
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

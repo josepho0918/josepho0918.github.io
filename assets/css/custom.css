@@ -194,6 +194,91 @@ body > header {
   .areas h3 { margin-top: 0; }
   .areas p { clear: both; }
 }
+.projects-heading h1 { font-weight: 780; }
+.projects-heading p, .project-info p {
+  margin-top: .75rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+  list-style: none;
+  padding: 0;
+}
+.project-card, .project-info {
+  display: flex;
+  flex-direction: column;
+}
+.project-card {
+  height: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.project-card:hover, .project-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 8px 28px var(--glow);
+}
+.project-art {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2.2;
+  background-color: #0b1728;
+  background-image: radial-gradient(#ffffff18 1px, transparent 1px),
+    radial-gradient(ellipse at bottom, color-mix(in srgb, var(--tint) 25%, transparent), transparent 80%);
+  background-size: 16px 16px, cover;
+}
+.project-window {
+  width: 82%;
+  padding-bottom: 1em;
+  background: #0a1120;
+  color: #e7eefb;
+  border: 1px solid #ffffff38;
+  border-radius: .75em;
+  box-shadow: 0 .8em 2em #0005;
+  font: 3.2cqw/1.75 ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+}
+.project-window > div { padding-inline: 1em; }
+.project-bar {
+  padding-block: .6em;
+  margin-bottom: .8em;
+  border-bottom: 1px solid #ffffff24;
+  color: #b5c5dc;
+}
+.project-bar span { color: var(--tint); margin-right: .6em; font-weight: bold; }
+.project-before { background: #ff718416; }
+.project-before mark { background: #ff71843d; color: #ffacb7; }
+.project-after { background: #5ff4d212; color: #96efd8; }
+.project-info { flex: 1; padding: clamp(1.2rem, 3vw, 1.8rem); }
+.project-info h2 { font-size: 1.55rem; font-weight: 700; letter-spacing: -.04em; }
+.project-info h2 span {
+  display: inline-block;
+  vertical-align: middle;
+  font: 600 .85rem/1.5 ui-monospace, Consolas, monospace;
+  letter-spacing: normal;
+  margin-left: .4rem;
+  padding: .1rem .5rem;
+  background: var(--glow);
+  border-radius: .4rem;
+  color: var(--accent);
+}
+.project-link {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.project-link > span:last-child { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) {
   .signal { animation: none; }
   .actions a:hover { transform: none; }

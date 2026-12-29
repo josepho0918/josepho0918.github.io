@@ -1,0 +1,26 @@
+{{ define "main" }}
+  <header class="projects-heading">
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Description }}</p>
+  </header>
+  <ul class="project-grid">
+    {{ range .Params.projects }}
+      <li>
+        <a class="project-card" href="https://github.com/{{ .repo }}">
+          <div class="project-art" style="--tint: {{ .color }}" aria-hidden="true">
+            <div class="project-window">
+              <div class="project-bar"><span>{{ .language }}</span> {{ .repo | path.Base }}</div>
+              <div class="project-before">− {{ .sample }}<mark>···</mark></div>
+              <div class="project-after">+ {{ .sample }}</div>
+            </div>
+          </div>
+          <div class="project-info">
+            <h2>{{ .name }} <span>{{ .language }}</span></h2>
+            <p>{{ .summary }}</p>
+            <span class="project-link">{{ partial "icon.html" "github" }} View on GitHub <span aria-hidden="true">↗</span></span>
+          </div>
+        </a>
+      </li>
+    {{ end }}
+  </ul>
+{{ end }}

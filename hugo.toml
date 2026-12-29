@@ -43,8 +43,8 @@ enableEmoji = true
   weight = 10
 
 [[menus.main]]
-  name = "Posts"
-  pageRef = "/posts"
+  name = "Projects"
+  pageRef = "/projects"
   weight = 20
 
 [params]
@@ -54,7 +54,7 @@ enableEmoji = true
   autoSwitchAppearance = false
   enableSearch = true
   enableCodeCopy = true
-  mainSections = ["posts"]
+  mainSections = ["projects"]
 
 [params.header]
   layout = "basic"

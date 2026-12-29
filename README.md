@@ -28,7 +28,7 @@ Run `hugo --minify` to build the production site in `public/`.
 - Edit the profile and menu in `hugo.toml` and the introduction in `content/_index.md`.
 - Update the résumé in `content/cv.md` and the portrait in `assets/img/profile.png`.
 - Keep icons and the web app manifest in `static/`.
-- Create a post with `hugo new content posts/my-post.md`. Set `draft: false` when ready.
+- Add or reorder cards in the `projects` list in `content/projects/_index.md`.
 
 ## Update Blowfish
 
