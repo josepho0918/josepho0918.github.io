@@ -65,57 +65,89 @@ const tracks = Array.from({length: 20}, (_, i) => {
   const inspect = document.querySelector<HTMLButtonElement>('#inspect')!;
   const hint = document.querySelector('.instrument p span')!;
   const parts = die.querySelectorAll('button');
-  let tilt = 47, angle = -32, drag = false;
-  let start: { x:number; y:number; tilt:number; angle:number; id:number } | undefined;
-  function position(x: number, z: number) {
-    tilt = Math.max(0, Math.min(68, x));
-    angle = z;
-    board.style.transform = 'rotateX('+tilt+'deg) rotateZ('+angle+'deg)';
+  const instructions = hint.textContent;
+  const initial = new DOMMatrix().rotate(47, 0, 0).rotate(-32);
+  const opened = new DOMMatrix().rotate(12, 0, 0);
+  let rotation = initial;
+  let dragged = false;
+  let grip: {
+    id: number; clientX: number; clientY: number;
+    point: DOMPoint; rotation: DOMMatrix;
+  } | undefined;
+
+  // Map the pointer to a virtual sphere, with a smooth falloff past its rim.
+  function arcball(e: PointerEvent) {
+    const rect = view.getBoundingClientRect();
+    const radius = Math.min(rect.width, rect.height) * .44;
+    const x = (e.clientX - rect.left - rect.width / 2) / radius;
+    const y = (e.clientY - rect.top - rect.height / 2) / radius;
+    const r2 = x * x + y * y;
+    const z = r2 <= .5 ? Math.sqrt(1 - r2) : .5 / Math.sqrt(r2);
+    return new DOMPoint(x, y, z);
+  }
+
+  function reset() {
+    grip = undefined;
+    rotation = die.hidden ? initial : opened;
+    board.style.transform = rotation.toString();
   }
   function open(on:boolean) {
     inspect.setAttribute('aria-pressed', String(on));
     inspect.querySelector('span')!.textContent = on ? 'Close chip' : 'Inside the chip';
     die.hidden = !on;
     lid.hidden = on;
-    position(on ? 12 : 47, on ? 0 : -32);
+    reset();
     parts.forEach(b => b.setAttribute('aria-pressed','false'));
-    hint.textContent = on ? 'Select a block to see my skills' : 'Drag to rotate · Select the chip to explore';
+    hint.textContent = on ? 'Select a block to see my skills' : instructions;
     if (on) parts[0].focus({preventScroll:true});
   }
   lid.onclick = () => open(true);
   inspect.onclick = () => open(Boolean(die.hidden));
-  document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => position(die.hidden ? 47 : 12, die.hidden ? -32 : 0);
+  document.querySelector<HTMLButtonElement>('#reset')!.onclick = reset;
   parts.forEach(b => b.onclick = () => {
     hint.textContent = b.dataset.info!;
     parts.forEach(item => item.setAttribute('aria-pressed', String(item === b)));
   });
   view.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return;
-    start = { x:e.clientX, y:e.clientY, tilt, angle, id:e.pointerId };
-    drag = false;
+    grip = {
+      id: e.pointerId, clientX: e.clientX, clientY: e.clientY,
+      point: arcball(e), rotation,
+    };
+    dragged = false;
+    (e.target as Element).setPointerCapture(e.pointerId);
   };
   view.onpointermove = e => {
-    if (!start || start.id !== e.pointerId) return;
-    const dx = e.clientX-start.x, dy = e.clientY-start.y;
-    if (!drag && Math.hypot(dx,dy)<5) return;
-    drag = true;
-    view.setPointerCapture(e.pointerId);
-    position(start.tilt-dy*.4,start.angle+dx*.6);
+    if (!grip || grip.id !== e.pointerId) return;
+    if (!dragged && Math.hypot(e.clientX - grip.clientX, e.clientY - grip.clientY) < 5) return;
+    dragged = true;
+    // Rotate from the original grab vector, keeping the board origin fixed.
+    const a = grip.point, b = arcball(e);
+    const x = a.y * b.z - a.z * b.y;
+    const y = a.z * b.x - a.x * b.z;
+    const z = a.x * b.y - a.y * b.x;
+    const dot = a.x * b.x + a.y * b.y + a.z * b.z;
+    const degrees = Math.atan2(Math.hypot(x, y, z), dot) * 180 / Math.PI;
+    rotation = degrees === 0 ? grip.rotation :
+      new DOMMatrix().rotateAxisAngle(x, y, z, degrees).multiply(grip.rotation);
+    board.style.transform = rotation.toString();
   };
-  window.addEventListener('pointerup', () => start=undefined);
-  view.onpointercancel = () => start=undefined;
-  view.addEventListener('click',e=>{ if(drag && e.detail) e.stopPropagation(); },true);
+  view.addEventListener('lostpointercapture', e => {
+    if (grip?.id === e.pointerId) grip = undefined;
+  });
+  view.addEventListener('click',e=>{ if(dragged && e.detail) e.stopPropagation(); },true);
 </script>
 <style>
   .processor { min-width: 0; width:100%; max-width:580px; justify-self:center; }
   .viewport {
     aspect-ratio:1.22; position:relative; perspective:1000px; overflow:hidden;
-    cursor:grab; touch-action:pan-y; user-select:none;
+    cursor:grab; touch-action:none; user-select:none;
     mask-image:radial-gradient(ellipse closest-side,black 69%,transparent 100%);
     background:radial-gradient(ellipse,#8abd5321,transparent 69%),radial-gradient(var(--line) 1px,transparent 1px) center/19px 19px;
   }
+  .viewport button { cursor:inherit }
   .viewport:active { cursor:grabbing }
-  .board { position:absolute; width:100%; aspect-ratio:1; top:50%; margin-top:-48%; transform:rotateX(47deg) rotateZ(-32deg); transform-style:preserve-3d; }
+  .board { position:absolute; width:100%; aspect-ratio:1; top:50%; margin-top:-50%; transform:rotateX(47deg) rotateZ(-32deg); transform-style:preserve-3d; }
   .pcb { position:absolute; width:200%; max-width:none; left:-50%; top:-50%; color:#749065; }
   .pulse { stroke:var(--accent); stroke-width:2; stroke-dasharray:14 390; animation:flow 3s linear infinite; }
   @keyframes flow { to {stroke-dashoffset:-404} }
@@ -123,6 +155,8 @@ const tracks = Array.from({length: 20}, (_, i) => {
   .package { position:absolute; inset:27%; transform-style:preserve-3d; container-type:inline-size; }
   .package i,.lid,.die { position:absolute; inset:0; border-radius:6%; background:linear-gradient(130deg,#414646,#101216 60%,#525655); }
   .package i:first-child { box-shadow:0 18px 32px #0009; }
+  .package i:first-child::before { content:''; position:absolute; inset:9%; background:radial-gradient(circle,#dec992 24%,#887752 29%,transparent 34%) center/10% 10%; }
+  .lid,.die { backface-visibility:hidden; }
   .package i:nth-child(10) { background:#bdff52; box-shadow:0 0 12px #c0fa6270 }
   .lid,.die { transform:translateZ(17px); color:#eef4e9; background:linear-gradient(145deg,#454b4e,#272c30 36%,#161a1d 80%); border:1px solid #808886; box-shadow:inset 0 0 0 4px #181c20,inset 0 0 0 5px #53595b; }
   .lid:not([hidden]) { display:flex; flex-direction:column; align-items:center; justify-content:center; font:6cqw var(--mono); letter-spacing:.1em; }
