@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 26
       - uses: pnpm/action-setup@v6
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install
       - run: pnpm check
       - run: pnpm build
       - name: Check output

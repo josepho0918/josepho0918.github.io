@@ -7,7 +7,7 @@
 Use Node.js 26 and the pnpm version in `package.json`.
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install
 pnpm dev
 ```
 
