@@ -1,0 +1,33 @@
+---
+import Site from '../layouts/Site.astro';
+import Processor from '../components/Processor.astro';
+import { ArrowUpRight, ArrowRight, MapPin, Cpu, Timer, Cable } from '@lucide/astro';
+import { profile } from '../data/profile';
+const work = [
+  { icon: Cpu, label: 'Microcontrollers', detail: 'Arm Cortex-M · C / C++' },
+  { icon: Timer, label: 'Real-time software', detail: 'RTOS · Task scheduling' },
+  { icon: Cable, label: 'Hardware interfaces', detail: 'Drivers · Interrupts' },
+];
+---
+<Site title="Firmware engineer" description="Joseph Chen builds embedded firmware in Kaohsiung, Taiwan. Explore his engineering work and open-source tools.">
+  <section class="hero grid items-center">
+    <div>
+      <p class="eyebrow flex items-center gap-2"><MapPin size={16}/> Kaohsiung, Taiwan</p>
+      <h1>Joseph<br/>Chen<span>.</span></h1>
+      <h2>Embedded firmware engineer</h2>
+      <p class="lead">I build the software between a sensor reading and a device’s response. At <a href={profile.companyUrl}>{profile.employer}</a>, I work across drivers and real-time applications.</p>
+      <div class="flex gap-3 flex-wrap">
+        <a class="button primary" href="/projects/">Explore projects <ArrowRight size={18}/></a>
+        <a class="button" href="/cv/">View CV <ArrowUpRight size={17}/></a>
+      </div>
+    </div>
+    <Processor />
+  </section>
+  <section class="disciplines grid md:grid-cols-3" aria-label="Areas of work">
+    {work.map(({ icon: Icon, label, detail }) =>
+      <div class="flex items-center gap-4">
+        <Icon size={28} stroke-width={1.5}/>
+        <div><h3>{label}</h3><p>{detail}</p></div>
+      </div>)}
+  </section>
+</Site>

@@ -1,0 +1,92 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site title="Tools" description="Inspect ASCII bytes, hexadecimal values, byte order, CRC-32 and UART timing locally.">
+  <section class="page">
+    <p class="eyebrow">Firmware utilities</p><h1>Tools<span>.</span></h1>
+    <div class="bench-grid">
+      <section class="panel">
+        <h2>Byte inspector</h2>
+        <p>Enter ASCII text or hexadecimal bytes. All conversions run locally.</p>
+        <label>Input format<select id="format"><option>ASCII</option><option>HEX</option></select></label>
+        <label>Data<textarea id="data" rows="3" maxlength="4096" spellcheck="false">123456789</textarea></label>
+        <dl id="bytes" aria-live="polite"></dl>
+      </section>
+      <section class="panel">
+        <h2>UART baud rate</h2>
+        <p>Find the nearest integer divisor for a UART with a fixed oversampling factor.</p>
+        <label>Clock (Hz)<input id="clock" type="number" min="1" value="48000000"/></label>
+        <label>Target baud<input id="baud" type="number" min="1" value="115200"/></label>
+        <label>Oversampling<select id="over"><option>16</option><option>8</option><option>4</option></select></label>
+        <dl id="timing" aria-live="polite"></dl>
+        <p>Actual baud = clock ÷ (oversampling × divisor).</p>
+      </section>
+    </div>
+  </section>
+</Site>
+<script>
+  const field=(id:string)=>document.querySelector<HTMLInputElement|HTMLSelectElement>('#'+id)!;
+  const data=document.querySelector('textarea')!;
+  const format=field('format');
+  function show(id:string, values:Record<string,string>){
+    const list=document.getElementById(id)!;
+    list.replaceChildren();
+    for(const [key,value] of Object.entries(values)){
+      const term=document.createElement('dt'),def=document.createElement('dd');
+      term.textContent=key; def.textContent=value||'—';list.append(term,def);
+    }
+  }
+  const hex=(values:number[])=>values.map(n=>n.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+  function parse(){
+    if(format.value==='ASCII') return /^[\x00-\x7F]*$/.test(data.value) ? Array.from(data.value,c=>c.charCodeAt(0)) : null;
+    const text=data.value.replace(/\s/g,'');
+    return /^(?:[a-f0-9]{2})*$/i.test(text) ? (text.match(/../g)??[]).map(x=>parseInt(x,16)) : null;
+  }
+  function inspect(){
+    const bytes=parse();
+    if(!bytes) return show('bytes',{Error:format.value==='ASCII'?'Use ASCII characters only.':'Enter complete pairs of hex digits.'});
+    let crc=0xffffffff;
+    for(const byte of bytes){
+      crc ^= byte;
+      for(let i=0;i<8;i++) crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+    }
+    show('bytes',{
+      'Byte count':String(bytes.length),
+      'ASCII · printable':bytes.map(b=>b>=32&&b<=126?String.fromCharCode(b):'·').join(''),
+      'HEX':hex(bytes),
+      'Reversed byte order (one word)':hex([...bytes].reverse()),
+      'CRC-32 / ISO-HDLC':((~crc)>>>0).toString(16).padStart(8,'0').toUpperCase()
+    });
+  }
+  data.oninput=inspect;
+  format.onchange=()=>{
+    if(format.value==='HEX'){
+      if(!/^[\x00-\x7F]*$/.test(data.value)){
+        format.value='ASCII';
+        return inspect();
+      }
+      data.value=hex(Array.from(data.value,c=>c.charCodeAt(0)));
+      data.maxLength=12288;
+    } else {
+      const bytes=data.value.replace(/\s/g,'');
+      if(!/^(?:[0-7][0-9a-f])*$/i.test(bytes) || /^(?:..)*0d/i.test(bytes)){
+        format.value='HEX';
+        inspect();
+        document.getElementById('bytes')!.prepend('Kept HEX input to preserve the original bytes. Use complete ASCII bytes without carriage returns.');
+        return;
+      }
+      data.value=(bytes.match(/../g)??[]).map(x=>String.fromCharCode(parseInt(x,16))).join('');
+      data.maxLength=4096;
+    }
+    inspect();
+  };
+  function timing(){
+    const clock=+field('clock').value, target=+field('baud').value, over=+field('over').value;
+    if(![clock,target].every(n=>Number.isSafeInteger(n)&&n>0) || target>clock/over) return show('timing',{Error:'Use positive integers with target baud ≤ clock ÷ oversampling.'});
+    const divisor=Math.round(clock/over/target);
+    const actual=clock/over/divisor;
+    show('timing',{'Divisor':String(divisor),'Actual baud':actual.toFixed(2),'Error':((actual/target-1)*100).toFixed(3)+'%'});
+  }
+  for(const id of ['clock','baud','over']) field(id).oninput=timing;
+  inspect();timing();
+</script>

@@ -1,4 +1,9 @@
-/public/
-/resources/_gen/
-/.hugo_build.lock
+node_modules/
+.astro/
+dist/
 .vscode/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

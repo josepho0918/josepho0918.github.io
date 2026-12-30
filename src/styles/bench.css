@@ -1,0 +1,42 @@
+#links { display:flex; gap:inherit; }
+#menu { display:none; }
+@media(max-width:760px) {
+  body > header { position:relative; z-index:5; }
+  #menu { display:grid; order:1; width:44px; height:44px; place-items:center; }
+  #menu[aria-expanded=false] svg:last-child, #menu[aria-expanded=true] svg:first-child, #menu[aria-expanded=false]+#links { display:none; }
+  #links { position:absolute; inset:100% 0 auto; display:grid; grid-template-columns:1fr 1fr; gap:0; padding:.65rem; border-radius:14px; background:var(--panel); border:1px solid var(--line); box-shadow:0 14px 30px #0003 }
+  #links a { padding:.8rem; }
+  .brand span {display:inline}
+}
+@media(max-width:360px){.brand span{font-size:1rem}}
+.bench-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
+.panel,.console { padding:clamp(1.1rem,3vw,2.3rem); border:1px solid var(--line); border-radius:20px; background:var(--panel); min-width:0; }
+.panel>p:not(.eyebrow) { color:var(--muted); line-height:1.7; margin-top:1rem; max-width:70ch; }
+.panel h2 {margin-top:.65rem}
+.panel label {display:block; font:.88rem var(--mono); margin-top:1.4rem;}
+.panel :is(input,select,textarea) { display:block; padding:.8rem; border:1px solid var(--line); background:var(--screen); border-radius:8px; width:100%; margin-top:.55rem; cursor:auto; font-size:1rem; }
+.panel :is(select,input[type=range]) {cursor:pointer}
+.panel dt {font-size:.96rem; margin-top:1.25rem}
+.panel dd {font: .9rem/1.6 var(--mono); overflow-wrap:anywhere; white-space:pre-wrap; color:var(--accent); max-height:8rem; overflow:auto}
+.console {background:var(--screen);font: .95rem/1.7 var(--mono);}
+.console label {color:var(--accent)}
+.console input { cursor:text; padding:.5rem }
+#log {white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; height:16rem; margin:1.5rem 0; border-block:1px solid var(--line); padding:1rem 0 }
+#shortcuts button {font: .84rem var(--mono)}
+.lab>.panel {margin-top:1.5rem}
+.lab .bench-grid {align-items:center}
+.lab .bench-grid .panel {background:none; border:0}
+.plot {overflow:auto; margin-top:1.4rem; background:var(--screen); border-radius:10px}
+#logic {font:16px var(--mono); width:100%; max-height:290px; min-width:560px}
+#slots { grid-template-columns:repeat(20,1fr); gap:3px; margin-top:1.6rem; }
+#slots span {background:var(--screen); text-align:center; font:.86rem/3 var(--mono); border-radius:5px}
+#slots [data-task=Sensor] {background:var(--accent);color:var(--bg)}
+#slots [data-task=Display] {background:#97cafd; color:#101820}
+#led {width:36px; height:36px; border-radius:50%; background:var(--accent);box-shadow:0 0 22px var(--accent)}
+@media(max-width:940px){
+  .bench-grid {grid-template-columns:minmax(0,1fr)}
+  .lab .bench-grid .panel {padding:0}
+  #slots {grid-template-columns:repeat(10,1fr)}
+  .console {font-size:.78rem}
+  .console .button {padding:.55rem}
+}

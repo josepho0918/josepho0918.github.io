@@ -1,0 +1,35 @@
+---
+import Site from '../layouts/Site.astro';
+import { ArrowUpRight, Terminal } from '@lucide/astro';
+import { profile, projects } from '../data/profile';
+---
+<Site title="Projects" description="Try the C++ and C# editions of TrimTail, two open-source tools for cleaning source files.">
+  <section class="page">
+    <p class="eyebrow">Open source</p>
+    <h1>Projects<span>.</span></h1>
+    <p class="lead">One small tool, two implementations. Try removing the highlighted spaces at the ends of the sample lines.</p>
+    <div class="grid lg:grid-cols-2 gap-6">
+      {projects.map(project => (
+        <article class="project">
+          <div class="eyebrow flex items-center gap-3"><Terminal size={18}/>{project.language}</div>
+          <h2>{project.title}</h2>
+          <p>{project.description}</p>
+          <pre><code>{project.example.split('\n').map(line => <span class="block">{line.trimEnd()}<mark>{'·'.repeat(line.length - line.trimEnd().length)}</mark></span>)}</code></pre>
+          <div class="flex items-center flex-wrap justify-between gap-4">
+            <button class="button" aria-pressed="false">Trim spaces</button>
+            <a class="inline-flex items-center gap-2" href={profile.github + '/' + project.repo}>GitHub <ArrowUpRight size={18}/></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Site>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.project button').forEach(button => {
+    button.onclick = () => {
+      const trimmed = button.closest('article')!.classList.toggle('trimmed');
+      button.setAttribute('aria-pressed', String(trimmed));
+      button.textContent = trimmed ? 'Reset sample' : 'Trim spaces';
+    };
+  });
+</script>

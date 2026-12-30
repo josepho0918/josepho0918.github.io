@@ -1,0 +1,95 @@
+---
+import { Pause, Play, Activity } from '@lucide/astro';
+const modes = ['Sine', 'Square', 'Triangle'];
+---
+<section class="scope" aria-label="Interactive waveform simulator">
+  <div class="flex items-center justify-between">
+    <h2 class="eyebrow flex items-center gap-2"><Activity size={18}/> Signal lab</h2>
+    <button id="toggle" class="inline-flex gap-2 items-center" aria-label="Pause waveform">
+      <span>Running</span><Pause size={15}/><Play size={15}/>
+    </button>
+  </div>
+  <svg class="screen" viewBox="0 0 500 300" role="img" aria-label="Simulated signal over five milliseconds">
+    <defs>
+      <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="5" cy="5" r=".8" fill="currentColor" opacity=".28"/>
+      </pattern>
+      <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+        <rect width="50" height="50" fill="url(#minor)"/>
+        <path d="M50 0H0V50" fill="none" stroke="currentColor" opacity=".55"/>
+      </pattern>
+    </defs>
+    <rect width="500" height="300" fill="url(#grid)"/>
+    <path d="M0 150H500M250 0V300" stroke="currentColor" stroke-dasharray="4 4"/>
+    <g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round">
+      <path id="wave" d="M0 150Q62 0 125 150T250 150T375 150T500 150"/>
+    </g>
+    <circle id="point" cx="250" cy="150" r="5" fill="var(--ink)" stroke="var(--accent)" stroke-width="3"/>
+  </svg>
+  <div class="readout flex justify-between"><span>CH 1</span><span>1 V/div</span><span>0.5 ms/div</span></div>
+  <div class="controls">
+    <div role="group" aria-label="Waveform" class="grid grid-cols-3 gap-2">
+      {modes.map((mode, index) => <button data-mode={index} aria-pressed={index === 0}>
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d={['M1 8Q5 -5 10 8T19 8','M1 8V3H10V13H19V8','M1 8L5 2L15 14L19 8'][index]}/>
+        </svg>{mode}</button>)}
+    </div>
+    <label for="hz" class="flex items-center gap-4">Frequency
+      <input class="min-w-0 grow" type="range" id="hz" min="200" max="1200" step="50" value="500"/>
+      <output for="hz">500 Hz</output>
+    </label>
+  </div>
+</section>
+<script>
+  const screen = document.querySelector<HTMLElement>('.scope')!;
+  const trace = screen.querySelector('#wave')!;
+  const dot = screen.querySelector('#point')!;
+  const hz = screen.querySelector<HTMLInputElement>('#hz')!;
+  const toggle = screen.querySelector<HTMLButtonElement>('#toggle')!;
+  const modes = screen.querySelectorAll<HTMLButtonElement>('[data-mode]');
+  let mode = 0, phase = 0, frame = 0, last = 0;
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false;
+
+  function draw() {
+    const frequency = Number(hz.value);
+    let path = '';
+    for (let x = 0; x <= 500; x++) {
+      const sine = Math.sin(2 * Math.PI * (x * frequency / 100000 + phase));
+      const value = mode === 0 ? sine : mode === 1 ? Math.sign(sine) : 2 * Math.asin(sine) / Math.PI;
+      const y = (150 - 95 * value).toFixed(1);
+      path += (x ? 'L' : 'M') + x + ' ' + y;
+      if (x === 250) dot.setAttribute('cy', y);
+    }
+    trace.setAttribute('d', path);
+  }
+  function tick(now: number) {
+    if (now - last >= 32) {
+      phase = (phase + Math.min(now - last, 64) / 4800) % 1;
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    toggle.querySelector('span')!.textContent = paused ? 'Paused' : 'Running';
+    toggle.setAttribute('aria-label', paused ? 'Play waveform' : 'Pause waveform');
+    if (visible && !paused) frame = requestAnimationFrame(tick);
+  }
+  toggle.onclick = () => { paused = !paused; sync(); };
+  hz.oninput = () => {
+    screen.querySelector('output')!.value = hz.value + ' Hz';
+    draw();
+  };
+  modes.forEach((button, index) => {
+    button.onclick = () => {
+      mode = index;
+      modes.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      draw();
+    };
+  });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(screen);
+  draw();
+  sync();
+</script>

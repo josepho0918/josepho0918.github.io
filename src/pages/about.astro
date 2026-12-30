@@ -1,0 +1,62 @@
+---
+import Site from '../layouts/Site.astro';
+import { profile } from '../data/profile';
+const commands = {
+  help: 'Select a shortcut or type a command. Use ↑ and ↓ for history and Tab to complete a command.',
+  about: 'Joseph Chen · Embedded firmware engineer at ' + profile.employer + ' in Kaohsiung, Taiwan.',
+  skills: 'C / C++ · Arm Cortex-M · RTOS · Device drivers · Peripheral integration',
+  experience: 'I work on firmware from the first peripheral interrupt to the task that handles the data. I focus on timing, reliability and memory use.',
+  projects: 'TrimTail for C++ and .NET. Try the interactive examples on the Projects page.',
+  contact: [profile.email,profile.github,profile.linkedin].join('\n'),
+  neofetch: 'JosephOS · Portfolio simulator\nTarget    Arm Cortex-M7\nShell     Browser console\nStatus    Ready',
+  clear: '',
+};
+---
+<Site title="About" description="Explore Joseph Chen’s background, skills and open-source work in a simulated terminal.">
+  <section class="page">
+    <p class="eyebrow">About me</p><h1>Terminal<span>.</span></h1>
+    <p class="lead">Ask about my work by choosing a command or typing below. This simulated shell runs entirely in your browser.</p>
+    <div class="console" data-commands={JSON.stringify(commands)}>
+      <div class="eyebrow">JosephOS / tty0</div>
+      <div id="log" role="log" tabindex="0" aria-label="Command history">$ about<br/>{commands.about}<br/><br/>$ help<br/>{commands.help}</div>
+      <form class="flex gap-3 items-center">
+        <label for="command">joseph:~$</label>
+        <input id="command" class="min-w-0 grow" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" aria-label="Terminal command"/>
+        <button class="button">Run</button>
+      </form>
+    </div>
+    <div class="flex gap-2 flex-wrap mt-5" id="shortcuts">{Object.keys(commands).map(name=><button class="button">{name}</button>)}</div>
+  </section>
+</Site>
+<script>
+  const shell = document.querySelector<HTMLElement>('.console')!;
+  const commands:Record<string,string> = JSON.parse(shell.dataset.commands!);
+  const input = shell.querySelector('input')!;
+  const log = shell.querySelector<HTMLElement>('#log')!;
+  const history:string[] = [];
+  let index=0;
+  function run(value:string) {
+    const command=value.trim().toLowerCase();
+    if(!command) return;
+    history.push(command);
+    index=history.length;
+    input.value='';
+    const result=Object.hasOwn(commands,command) ? commands[command] : command==='hello' ? 'Hello, world! LED 1 is blinking.' : 'Unknown command. Try help.';
+    if(command==='clear') log.textContent='';
+    else log.append((log.textContent?'\n\n':'')+'$ '+command+'\n'+result);
+    log.scrollTop=log.scrollHeight;
+  }
+  shell.querySelector('form')!.onsubmit=e=>{e.preventDefault();run(input.value);input.focus()};
+  document.querySelectorAll<HTMLButtonElement>('#shortcuts button').forEach(b=>b.onclick=()=>run(b.textContent!));
+  input.onkeydown=e=>{
+    if(e.key==='Tab' && input.value && !e.shiftKey) {
+      const names=Object.keys(commands).filter(n=>n.startsWith(input.value.toLowerCase()));
+      if(names.length===1 && names[0]!==input.value){e.preventDefault();input.value=names[0]}
+    }
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault();
+      index=Math.max(0,Math.min(history.length,index+(e.key==='ArrowUp'?-1:1)));
+      input.value=history[index]??'';
+    }
+  };
+</script>

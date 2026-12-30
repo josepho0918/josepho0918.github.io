@@ -1,0 +1,35 @@
+---
+import Site from '../layouts/Site.astro';
+import { Mail, Printer } from '@lucide/astro';
+import { profile } from '../data/profile';
+---
+<Site title="CV" description="Joseph Chen’s experience with embedded C, C++, Arm Cortex-M and real-time firmware.">
+  <article class="page resume">
+    <p class="eyebrow">Curriculum vitae</p>
+    <h1>{profile.name}<span>.</span></h1>
+    <div class="flex gap-3 flex-wrap">
+      <a class="button primary" href={'mailto:' + profile.email}><Mail size={17}/>{profile.email}</a>
+      <button class="button" id="print"><Printer size={17}/> Print / Save PDF</button>
+    </div>
+    <section>
+      <h2>Experience</h2>
+      <div>
+        <h3>Embedded Firmware Engineer</h3>
+        <p><a href={profile.companyUrl}>{profile.employer}</a> · Kaohsiung, Taiwan</p>
+        <p>I develop firmware for Arm Cortex-M systems. My work connects low-level peripheral access to application logic, with particular attention to timing, memory use and reliability.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Technical skills</h2>
+      <dl>
+        <dt>Systems programming</dt><dd>C and C++ for microcontrollers with limited memory and processor time.</dd>
+        <dt>Hardware integration</dt><dd>Peripheral configuration, interrupt handling and device driver development.</dd>
+        <dt>Real-time applications</dt><dd>Task scheduling, synchronization and communication between RTOS tasks.</dd>
+      </dl>
+    </section>
+    <section><h2>Open source</h2><div><a href="/projects/">TrimTail · C++ and C#</a><p>Command-line utilities for cleaning trailing whitespace across source trees.</p></div></section>
+  </article>
+</Site>
+<script>
+  document.querySelector<HTMLButtonElement>('#print')!.onclick = () => window.print();
+</script>

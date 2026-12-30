@@ -1,0 +1,82 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/global.css';
+import '../styles/bench.css';
+import { Sun, Moon, ArrowUpRight, Menu, X } from '@lucide/astro';
+import { profile } from '../data/profile';
+import { Image } from 'astro:assets';
+import portrait from '../assets/profile.png';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const nav = [['/', 'Home'], ['/about/', 'About'], ['/projects/', 'Projects'], ['/lab/', 'Lab'], ['/tools/', 'Tools'], ['/cv/', 'CV']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {profile.name}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script is:inline>
+      try { if (localStorage.getItem('palette') === 'light') document.documentElement.dataset.light = ''; } catch {}
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="wrap flex items-center justify-between">
+      <a href="/" class="brand inline-flex items-center gap-3 font-bold" aria-label="Joseph Chen home">
+        <span class="avatar"><Image src={portrait} width={192} height={192} alt="" loading="eager" /></span>
+        <span>{profile.name}</span>
+      </a>
+      <nav class="flex items-center" aria-label="Main">
+        <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Navigation"><Menu/><X/></button>
+        <div id="links">{nav.map(([url, label]) => <a href={url} aria-current={url === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</div>
+        <button id="palette" aria-label="Light mode" aria-pressed="false"><Sun size={18}/><Moon size={18}/></button>
+      </nav>
+    </header>
+    <main class="wrap grow" id="main"><slot /></main>
+    <footer class="wrap flex flex-wrap items-center justify-between gap-5">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      <div class="flex gap-5 flex-wrap">
+        {Object.entries({ GitHub: profile.github, LinkedIn: profile.linkedin, Email: 'mailto:' + profile.email }).map(([label, url]) =>
+          <a class="inline-flex items-center gap-1" href={url}>{label} <ArrowUpRight size={15}/></a>)}
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+      const expand = (open: boolean) => menu.setAttribute('aria-expanded', String(open));
+      menu.onclick = () => expand(menu.getAttribute('aria-expanded') !== 'true');
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          expand(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', e => {
+        if (!(e.target as Element).closest('nav')) expand(false);
+      });
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#palette')!;
+      const sync = () => button.setAttribute('aria-pressed', String(root.hasAttribute('data-light')));
+      sync();
+      button.onclick = () => {
+        const light = root.toggleAttribute('data-light');
+        sync();
+        try { localStorage.setItem('palette', light ? 'light' : 'dark'); } catch {}
+      };
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        import('motion/mini').then(({ animate }) => {
+          animate('main', { opacity: [0.6, 1], transform: ['translateY(8px)', 'translateY(0)'] }, { duration: 0.36 });
+        });
+      }
+    </script>
+  </body>
+</html>

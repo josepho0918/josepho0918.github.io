@@ -1,0 +1,106 @@
+---
+import Site from '../layouts/Site.astro';
+import Scope from '../components/Scope.astro';
+---
+<Site title="Lab" description="Experiment with waveforms, logic traces and simulated real-time scheduling.">
+  <section class="page lab">
+    <p class="eyebrow">Interactive experiments</p><h1>Lab<span>.</span></h1>
+    <div class="bench-grid">
+      <Scope/>
+      <section class="panel">
+        <p class="eyebrow">01 / Analog</p>
+        <h2>Oscilloscope</h2>
+        <p>The screen spans 5 ms. At 500 Hz you can see two and a half cycles. Double the frequency to fit five cycles into the same window.</p>
+        <p>Pause the display to compare a sine, square and triangle wave at the same phase. The animation sweeps slowly for inspection.</p>
+      </section>
+    </div>
+    <section class="panel">
+      <p class="eyebrow">02 / Digital</p><h2>Logic analyzer</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label>Protocol<select id="protocol"><option>UART</option><option>SPI</option><option>I²C</option></select></label>
+        <label>Byte (0–255)<input type="number" id="byte" value="65" min="0" max="255"/></label>
+      </div>
+      <p id="decode" aria-live="polite"></p>
+      <div class="plot"><svg id="logic" viewBox="0 0 700 165" aria-label="Logic timing diagram" role="img"></svg></div>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">03 / RTOS</p><h2>Priority scheduler</h2>
+      <p>Two periodic tasks share one core. A sensor job needs 2 ticks every 5 ticks. A display job needs 4 ticks every 10 ticks. Higher priority work preempts the running task.</p>
+      <label>Higher priority<select id="priority"><option>Sensor</option><option>Display</option></select></label>
+      <div id="slots" class="grid" aria-label="20 ticks of CPU execution"></div>
+      <p id="schedule" aria-live="polite"></p>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">04 / GPIO</p><h2>PWM output</h2>
+      <p>Adjust the duty cycle of a simulated 1 kHz output. The LED shows average brightness.</p>
+      <div class="flex gap-6 items-center mt-5">
+        <div id="led"></div>
+        <label class="grow">Duty cycle<input type="range" min="0" max="100" value="65" id="duty"/></label>
+      </div>
+      <p id="pwm"></p>
+    </section>
+  </section>
+</Site>
+<script>
+  const protocol=document.querySelector<HTMLSelectElement>('#protocol')!;
+  const byte=document.querySelector<HTMLInputElement>('#byte')!;
+  const svg=document.querySelector<SVGSVGElement>('#logic')!;
+  const decode=document.getElementById('decode')!;
+  function trace(){
+    const n=byte.valueAsNumber;
+    svg.replaceChildren();
+    if(!byte.validity.valid||!Number.isInteger(n)){ decode.textContent='Enter a whole number from 0 to 255.'; return; }
+    const uart=protocol.value==='UART', spi=protocol.value==='SPI';
+    const bits=n.toString(2).padStart(8,'0').split('').map(Number);
+    const data=uart?[1,0,...bits.reverse(),1,1]:spi?bits:[...bits,0];
+    const step=600/data.length;
+    const note=uart?'8N1 · Idle, start, LSB first, stop, idle':spi?'Mode 0 · MSB first · Sample on rising edges':'Data byte only · MSB first · Receiver ACK on clock 9';
+    decode.textContent='0x'+n.toString(16).padStart(2,'0').toUpperCase()+' · '+note;
+    function line(label:string,levels:number[],base:number){
+      const y=(v:number)=>base-v*34;
+      const d=levels.reduce((path,v,i)=>path+'V'+y(v)+'H'+(80+(i+1)*600/levels.length),'M80 '+y(levels[0]));
+      const path=document.createElementNS(svg.namespaceURI,'path');
+      path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','var(--accent)');path.setAttribute('stroke-width','2');
+      svg.append(path);
+      text(label,34,base-12);
+    }
+    function text(value:string,x:number,y:number){
+      const t=document.createElementNS(svg.namespaceURI,'text');
+      t.setAttribute('x',String(x));t.setAttribute('y',String(y));t.setAttribute('text-anchor','middle');t.setAttribute('fill','currentColor');
+      t.textContent=value; svg.append(t);
+    }
+    data.forEach((v,i)=>text(String(v),80+step*(i+.5),24));
+    line(uart?'TX':spi?'MOSI':'SDA',data,81);
+    if(!uart)line(spi?'SCK':'SCL',data.flatMap(()=>[0,1,1,0]),146);
+  }
+  protocol.onchange=byte.oninput=trace;trace();
+
+  const priority=document.querySelector<HTMLSelectElement>('#priority')!;
+  const slots=document.getElementById('slots')!;
+  function schedule(){
+    let sensor=0,display=0,misses=0;
+    slots.replaceChildren();
+    for(let t=0;t<20;t++){
+      if(t%5===0) sensor+=2;
+      if(t%10===0) display+=4;
+      let task='Idle';
+      if(sensor && (!display||priority.value==='Sensor')) {sensor--;task='Sensor'}
+      else if(display){display--;task='Display'}
+      if((t+1)%5===0 && sensor) misses++;
+      if((t+1)%10===0 && display) misses++;
+      const slot=document.createElement('span');
+      slot.textContent=task[0];slot.dataset.task=task;slot.title='Tick '+t+' · '+task;
+      slots.append(slot);
+    }
+    document.getElementById('schedule')!.textContent='S = Sensor · D = Display · I = Idle | CPU 80% · Missed deadlines: '+misses;
+  }
+  priority.onchange=schedule;schedule();
+
+  const duty=document.querySelector<HTMLInputElement>('#duty')!;
+  function pwm(){
+    const value=duty.valueAsNumber;
+    document.getElementById('led')!.style.opacity=String(value/100);
+    document.getElementById('pwm')!.textContent=value+'% · High '+value*10+' μs · Low '+(100-value)*10+' μs';
+  }
+  duty.oninput=pwm;pwm();
+</script>
