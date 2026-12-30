@@ -304,9 +304,6 @@ packages:
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/runtime@0.1.6':
-    resolution: {integrity: sha512-2dSMqpnu3/M7bNoPtl+JsZFmPduGdjD15FGOJ7q3P/biFbTWQdhyri1UjZtsyYr/uICptB4Cwzgrwbgd6SRkDg==}
-
   '@astrojs/runtime@0.1.7':
     resolution: {integrity: sha512-soDcf4W4YUNhbH1v5KnDvIacVBVWOI1hfnsKxUhdVlD6Nq+JepvVJg4AYp4Yfj9Re49UtWQcIl3lTEPzWfJa2Q==}
 
@@ -1577,8 +1574,8 @@ packages:
     resolution: {integrity: sha512-P2wrCri3bhGLPo3kX7qYVXbo/5GvaVATU0DpO24CbeT53Y4z35t8JUWku04ERpXHUYB5rPMi3TkWE3fmJgx5rA==}
     engines: {node: '>=22'}
 
-  package-manager-detector@1.10.0:
-    resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
+  package-manager-detector@1.11.0:
+    resolution: {integrity: sha512-HiGyGKQTLCkHDhTaAMMoxs72r4UeUPJrglRSTrj8QBCFcIQFJVU2jaEt2dMnZbiDFtg/ADjTjQRoXlX2uCrLEg==}
 
   piccolore@0.1.3:
     resolution: {integrity: sha512-o8bTeDWjE086iwKrROaDf31K0qC/BENdm15/uH9usSC/uZjJOKb2YGiVHfLY4GhwsERiPI1jmwI2XrA7ACOxVw==}
@@ -2003,11 +2000,6 @@ snapshots:
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/runtime@0.1.6':
-    dependencies:
-      '@oslojs/encoding': 1.1.0
-      clsx: 2.1.1
-
   '@astrojs/runtime@0.1.7':
     dependencies:
       '@oslojs/encoding': 1.1.0
@@ -2023,7 +2015,7 @@ snapshots:
       ci-info: 4.5.0
       dset: 3.1.4
       is-docker: 4.0.0
-      package-manager-detector: 1.10.0
+      package-manager-detector: 1.11.0
 
   '@astrojs/ts-content-mapper@0.2.1':
     dependencies:
@@ -2034,7 +2026,7 @@ snapshots:
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.7
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
       magic-string: 1.5.4
@@ -2662,7 +2654,7 @@ snapshots:
       obug: 3.0.0
       p-limit: 7.3.3
       p-queue: 10.0.0
-      package-manager-detector: 1.10.0
+      package-manager-detector: 1.11.0
       piccolore: 0.1.3
       picomatch: 4.0.7
       rolldown: 1.5.1
@@ -3065,7 +3057,7 @@ snapshots:
 
   p-queue@10.0.0: {}
 
-  package-manager-detector@1.10.0: {}
+  package-manager-detector@1.11.0: {}
 
   piccolore@0.1.3: {}
 
